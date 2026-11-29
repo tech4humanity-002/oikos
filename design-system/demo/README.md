@@ -19,3 +19,5 @@ The build first compiles `../t4h-portfolio-theme.tsx` with the pinned Astryx CLI
 ## Source authority
 
 The OIKOS portfolio workbook owns the palette, brand assignments and templates. The JSON/CSS files in the parent directory are the derived inputs. Astryx is the React implementation only; other output formats use their native adapters.
+
+Preview branch: `sandbox/oikos-design-system-preview`. This branch is intentionally non-production until the build and deployed preview pass.
