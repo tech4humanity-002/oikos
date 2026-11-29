@@ -4,9 +4,9 @@ This preview is isolated from production. Cloudflare Pages runs the exact build 
 
 ## Build
 
-`npm install --no-audit --no-fund && npm run build`
+`npm run build` (Cloudflare installs the pinned dependencies before running the build)
 
-The build first compiles `../t4h-portfolio-theme.tsx` with the pinned Astryx CLI (0.7.18), then builds the React 19.3.1 preview with Vite 8.1.3.
+The build first compiles `../t4h-portfolio-theme.tsx` with the pinned Astryx CLI (0.7.17), then builds the React 19.3.1 preview with Vite 8.4.0.
 
 ## Pass conditions
 
