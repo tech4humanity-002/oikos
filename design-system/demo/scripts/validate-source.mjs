@@ -26,7 +26,7 @@ for (const layer of tokens.layers || []) {
 }
 
 check(theme.includes("import {defineTheme} from '@astryxdesign/core/theme'"), 'Astryx defineTheme import missing');
-check(theme.includes("import {neutralTheme} from '@astryxdesign/theme-neutral'"), 'Astryx neutralTheme import missing');
+check(theme.includes("import {neutralTheme} from '@astryxdesign/theme-neutral/built'"), 'Astryx neutralTheme import missing');
 check(theme.includes('extends: neutralTheme'), 'Astryx theme must extend neutralTheme');
 
 if (failures.length) {
