@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/fonts.css';
+import '@astryxdesign/theme-neutral/theme.css';
 import '../../portfolio-tokens.css';
 import './style.css';
 import './generated/t4h-portfolio.css';
