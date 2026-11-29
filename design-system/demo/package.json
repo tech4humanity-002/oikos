@@ -7,7 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "node scripts/validate-source.mjs && npx --no-install @astryxdesign/cli theme build ../t4h-portfolio-theme.tsx --out src/generated/t4h-portfolio.css && vite build"
+    "build": "node scripts/validate-source.mjs && mkdir -p src/generated-input src/generated && cp ../t4h-portfolio-theme.tsx src/generated-input/t4h-portfolio-theme.tsx && npx --no-install @astryxdesign/cli theme build src/generated-input/t4h-portfolio-theme.tsx --out src/generated/t4h-portfolio.css && vite build"
   },
   "dependencies": {
     "@astryxdesign/cli": "0.7.17",
