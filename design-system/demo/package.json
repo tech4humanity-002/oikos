@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {
-    "build": "astryx theme build ../t4h-portfolio-theme.tsx -o src/generated/t4h-portfolio.css && vite build"
+    "build": "astryx theme build ../t4h-portfolio-theme.tsx --out src/generated/t4h-portfolio.css && vite build"
   },
   "dependencies": {
     "@astryxdesign/cli": "0.7.18",
