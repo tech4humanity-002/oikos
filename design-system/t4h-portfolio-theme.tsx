@@ -1,5 +1,5 @@
 import {defineTheme} from '@astryxdesign/core/theme';
-import {neutralTheme} from '@astryxdesign/theme-neutral';
+import {neutralTheme} from '@astryxdesign/theme-neutral/built';
 
 /**
  * T4H portfolio theme.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Theme } from '@astryxdesign/core/theme';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
-import { t4hPortfolioTheme } from '../../t4h-portfolio-theme';
+import { t4hPortfolioTheme } from './generated-input/t4h-portfolio-theme';
 import tokens from '../../portfolio-tokens.json';
 
 type Layer = {
