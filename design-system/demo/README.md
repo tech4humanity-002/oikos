@@ -25,3 +25,5 @@ Preview branch: `sandbox/oikos-design-system-preview`. This branch is intentiona
 Cloudflare preview path filtering is set to all commits; this note confirms the source revision after the filter correction.
 
 The preview build uses the npm-published Astryx stable release and Cloudflare Pages dependency installation.
+
+The theme source is copied into the demo build root before compilation so Node resolves the pinned Astryx packages from this project's `node_modules`; the OIKOS source file remains the single input and the validator checks its token parity before the copy.
