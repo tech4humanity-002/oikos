@@ -23,3 +23,5 @@ The OIKOS portfolio workbook owns the palette, brand assignments and templates. 
 Preview branch: `sandbox/oikos-design-system-preview`. This branch is intentionally non-production until the build and deployed preview pass.
 
 Cloudflare preview path filtering is set to all commits; this note confirms the source revision after the filter correction.
+
+The preview build uses the npm-published Astryx stable release and Cloudflare Pages dependency installation.
