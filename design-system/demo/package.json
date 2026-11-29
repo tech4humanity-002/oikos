@@ -1,0 +1,25 @@
+{
+  "name": "t4h-design-system-preview",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "astryx theme build ../t4h-portfolio-theme.tsx -o src/generated/t4h-portfolio.css && vite build"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "0.7.18",
+    "@astryxdesign/core": "0.7.18",
+    "@astryxdesign/theme-neutral": "0.7.18",
+    "@stylexjs/stylex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "6.0.3",
+    "vite": "8.1.3"
+  }
+}
