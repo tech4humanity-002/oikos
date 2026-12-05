@@ -19,6 +19,12 @@ This repository contains the current OIKOS desktop conversation surface. MCP is 
 - Runtime state and receipts surfaced as REAL/DEGRADED
 - Model discovery from the live Universal Chat runtime, while preferring exact configured model IDs
 
+## Repository metadata
+
+The standalone `repo-admin.html` view reads and updates GitHub repository About descriptions through the GitHub REST API. It requires a fine-grained token with repository Administration read/write permission. The token remains in page memory only; it is not persisted or sent to the OIKOS runtime. Every update is followed by a fresh GET and exact-value verification. GitHub's 350-character description limit is enforced in the UI.
+
+Open **Repository metadata** from the OIKOS navigation.
+
 ## Shared design and asset tokens
 
 The portfolio design contract and generated tokens are maintained in [`design-system/`](design-system/README.md). They are derived from the OIKOS portfolio workbook and consumed by compatible product and asset renderers. Astryx is used only for React-compatible interfaces; other outputs use native adapters.
