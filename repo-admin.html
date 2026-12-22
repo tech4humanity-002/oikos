@@ -125,7 +125,7 @@ window.addEventListener("message", async event => {
     const readReady = availableTools.has("github_repo_read");
     const writeReady = availableTools.has("github_repo_update");
     $("connection").textContent = writeReady
-      ? "Connected · owner-approved github:read + github:write · token held in page memory only."
+      ? "Connected · owner-approved github:repo-metadata:read + github:repo-metadata:write · token held in page memory only."
       : "Connected · owner-approved session. Repository update tool is not yet available from the runtime.";
     status(
       readReady && writeReady
@@ -161,7 +161,7 @@ async function loadRepository() {
     loadedDescription = current;
     $("fact-repo").textContent = result.output.full_name || path;
     $("fact-current").textContent = current || "(empty)";
-    $("fact-permission").textContent = "Owner-approved github:read + github:write";
+    $("fact-permission").textContent = "Owner-approved github:repo-metadata:read + github:repo-metadata:write";
     $("fact-result").textContent = "REAL · MCP receipt " + (result.meta?.receipt_id || result.receipt.receipt_id || "verified");
     status("REAL · Live repository metadata read through MCP-12.", "ok");
   } catch (error) {
