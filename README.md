@@ -21,7 +21,7 @@ This repository contains the current OIKOS desktop conversation surface. MCP is 
 
 ## Repository metadata
 
-The `repo-admin.html` view reads and updates GitHub repository About descriptions through the governed MCP-12 runtime. It uses dynamic OAuth client registration, PKCE, an owner-approval page and the existing `github:read` / `github:write` scopes. No GitHub PAT is entered into OIKOS. The access token and PKCE verifier remain in page memory only and are lost on reload or close. The callback accepts only the exact OIKOS path. Every write is followed by an independent fresh repository read and exact-value verification. GitHub's 350-character description limit is enforced in the UI and runtime.
+The `repo-admin.html` view reads and updates GitHub repository About descriptions through the governed MCP-12 runtime. It uses dynamic OAuth client registration, PKCE, an owner-approval page and the dedicated `github:repo-metadata:read` / `github:repo-metadata:write` scopes. No GitHub PAT is entered into OIKOS. The access token and PKCE verifier remain in page memory only and are lost on reload or close. The callback accepts only the exact OIKOS path. Every write is followed by an independent fresh repository read and exact-value verification. GitHub's 350-character description limit is enforced in the UI and runtime.
 
 Open **Repository metadata** from the OIKOS navigation. The OAuth callback is `/oikos/oauth/callback.html`; the MCP-12 Worker must allow that exact callback and the OIKOS Pages origin before the integration can connect.
 
