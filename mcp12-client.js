@@ -2,7 +2,7 @@ export const MCP12_BASE = "https://mcp-001-mcp-12.tech4humanity.net";
 export const MCP12_RESOURCE = MCP12_BASE + "/mcp";
 export const OIKOS_ORIGIN = "https://tech4humanity-002.github.io";
 export const OIKOS_CALLBACK = "https://tech4humanity-002.github.io/oikos/oauth/callback.html";
-export const OIKOS_SCOPES = ["github:read", "github:write"];
+export const OIKOS_SCOPES = ["github:repo-metadata:read", "github:repo-metadata:write"];
 
 function base64Url(bytes) {
   let binary = "";
