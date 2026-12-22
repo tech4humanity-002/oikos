@@ -7,24 +7,252 @@
 <div class="eyebrow">Portfolio controls · GitHub</div><h1>Repository metadata</h1><p>Inspect and update a repository's GitHub About description. OIKOS reads the live value before enabling a change, then reads it again to verify the saved value.</p>
 <div class="layout"><section class="panel"><h2>Repository and description</h2>
 <div class="field"><label for="repo">GitHub repository</label><input id="repo" value="tech4humanity-002/T4H-IDAM-ideation-design-and-momentum" autocomplete="off" spellcheck="false"><div class="hint">Format: owner/repository</div></div>
-<div class="field"><label for="token">Fine-grained GitHub token</label><input id="token" type="password" autocomplete="off" placeholder="Paste token for this session"><div class="hint">Required: Repository permissions → Administration → Read and write. Token stays in page memory only, never browser storage.</div></div>
-<div class="actions"><button id="load">Load live repository</button><button id="clear" class="secondary">Clear token</button></div>
+<div class="field"><label>Governed connection</label><div class="hint">Connect through MCP-12 OAuth. The owner approval page grants the GitHub permissions for this session. No GitHub PAT is entered or stored in OIKOS.</div><div class="actions"><button id="connect">Connect to MCP-12</button><button id="disconnect" class="secondary" disabled>Disconnect</button></div><div id="connection" class="hint">Not connected. Connect to the governed MCP-12 service to continue.</div></div>
+<div class="actions"><button id="load" disabled>Load live repository</button></div>
 <div class="field"><label for="description">New About description</label><textarea id="description" maxlength="350" spellcheck="true">Intake routing: labels, requester feedback and version receipts. A signed Cloudflare Worker verifies webhooks and persists receipts/history, including /recheck-intake. Labels/comments are not yet applied; hosted Actions is blocked by billing. Local tests: 16/16. End-to-end acceptance unverified. Passing means human review, not delivery approval.</textarea><div class="counter" id="count">0 / 350 characters</div></div>
 <div class="actions"><button id="save" disabled>Update GitHub description</button></div><div class="small">No README, code, issues, labels or other repository settings are changed.</div>
 </section><aside>
-<section class="panel"><h2>Live verification</h2><div id="status" class="status">Not connected. Enter a token and load the repository.</div>
+<section class="panel"><h2>Live verification</h2><div id="status" class="status">Not connected. Connect to MCP-12 to load the repository.</div>
 <dl class="facts"><dt>Repository</dt><dd id="fact-repo">Not loaded</dd><dt>Current value</dt><dd id="fact-current">Not loaded</dd><dt>Permission</dt><dd id="fact-permission">Not checked</dd><dt>Last result</dt><dd id="fact-result">No operation</dd></dl></section>
-<section class="panel" style="margin-top:16px"><h2>Change controls</h2><div class="notice">A successful PATCH is not completion. OIKOS performs a fresh GET and compares the returned description character-for-character.</div><div class="security"><b>Credential handling</b><p class="small">The token is not written to localStorage, sessionStorage, cookies or logs. Requests go directly from this browser to api.github.com over HTTPS, not through the OIKOS runtime.</p></div></section>
+<section class="panel" style="margin-top:16px"><h2>Change controls</h2><div class="notice">A successful PATCH is not completion. OIKOS performs a fresh GET and compares the returned description character-for-character.</div><div class="security"><b>Credential handling</b><p class="small">No GitHub PAT is entered. OAuth uses PKCE and the MCP-12 owner-approval page. The access token and PKCE verifier stay in page memory only and are lost when the page closes or reloads. GitHub API requests are executed by the governed runtime, not by the browser.</p></div></section>
 </aside></div></main>
-<script>
-(() => {
-const $=id=>document.getElementById(id);let token='',loadedRepo='',loadedDescription=null,busy=false;const api='https://api.github.com/repos/';
-const status=(s,t='')=>{$('status').textContent=s;$('status').className='status'+(t?' '+t:'')};
-const busyState=v=>{busy=v;$('load').disabled=v;$('save').disabled=v||!loadedRepo||!token};
-const repoPath=()=>{const s=$('repo').value.trim();if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s))throw Error('Enter a valid owner/repository value.');return s};
-async function call(path,method='GET',body){const r=await fetch(api+path,{method,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{d={message:raw}}if(!r.ok)throw Error('GitHub API '+r.status+': '+(d.message||r.statusText));return d}
-async function load(){if(busy)return;try{token=$('token').value.trim();if(!token)throw Error('Paste a fine-grained GitHub token first.');const path=repoPath();busyState(true);status('Reading live repository metadata…');const d=await call(path);loadedRepo=path;loadedDescription=d.description||'';$('fact-repo').textContent=d.full_name||path;$('fact-current').textContent=loadedDescription||'(empty)';const p=d.permissions||{};$('fact-permission').textContent=p.admin?'Admin':p.push?'Push':p.pull?'Read':'Not returned';$('fact-result').textContent='GET succeeded';status('REAL · Live repository read succeeded. Review the proposed value before saving.','ok');$('save').disabled=false}catch(e){loadedRepo='';loadedDescription=null;$('save').disabled=true;$('fact-result').textContent='READ FAILED';status(e.message,'bad')}finally{busyState(false)}}
-async function save(){if(busy||!loadedRepo||!token)return;const description=$('description').value.trim();if(!description||description.length>350){status('Description must contain 1 to 350 characters.','bad');return}if(description===loadedDescription){status('No change: proposed description matches the live value.','warn');return}if(!confirm('Update the GitHub About description for '+loadedRepo+'?'))return;try{busyState(true);status('Submitting description update…');await call(loadedRepo,'PATCH',{description});status('Update accepted. Re-reading GitHub to verify…');const d=await call(loadedRepo);const actual=d.description||'';$('fact-current').textContent=actual||'(empty)';loadedDescription=actual;if(actual===description){$('fact-result').textContent='REAL · PATCH + GET verified';status('REAL · GitHub returned the exact saved description on a fresh GET.','ok')}else{$('fact-result').textContent='PARTIAL · mismatch';status('PARTIAL · Update accepted, but fresh GET did not match. No success claim.','warn')}}catch(e){$('fact-result').textContent='UPDATE FAILED';status(e.message,'bad')}finally{busyState(false)}}
-$('load').addEventListener('click',load);$('save').addEventListener('click',save);$('clear').addEventListener('click',()=>{token='';$('token').value='';loadedRepo='';loadedDescription=null;$('save').disabled=true;$('fact-permission').textContent='Not checked';$('fact-result').textContent='Token cleared';status('Token cleared from page memory.')});$('description').addEventListener('input',()=>$('count').textContent=$('description').value.length+' / 350 characters');$('repo').addEventListener('input',()=>{loadedRepo='';loadedDescription=null;$('save').disabled=true;$('fact-repo').textContent='Not loaded';$('fact-current').textContent='Not loaded'});$('count').textContent=$('description').value.length+' / 350 characters';
-})();
+<script type="module">
+import {
+  MCP12_BASE,
+  OIKOS_CALLBACK,
+  OIKOS_ORIGIN,
+  buildAuthorizationUrl,
+  callTool,
+  createPkcePair,
+  exchangeCode,
+  listTools,
+  randomUrlSafe,
+  registerOikosClient,
+} from "./mcp12-client.js";
+
+const $ = id => document.getElementById(id);
+let accessToken = null;
+let pendingOAuth = null;
+let availableTools = new Set();
+let loadedRepo = "";
+let loadedDescription = null;
+let busy = false;
+
+const status = (message, tone = "") => {
+  $("status").textContent = message;
+  $("status").className = "status" + (tone ? " " + tone : "");
+};
+const repoPath = () => {
+  const value = $("repo").value.trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(value)) {
+    throw new Error("Enter a valid owner/repository value.");
+  }
+  return value;
+};
+const updateButtons = () => {
+  $("connect").disabled = busy || Boolean(accessToken) || Boolean(pendingOAuth);
+  $("disconnect").disabled = busy || (!accessToken && !pendingOAuth);
+  $("load").disabled = busy || !accessToken || !availableTools.has("github_repo_read");
+  $("save").disabled = busy || !accessToken || !loadedRepo || !availableTools.has("github_repo_update");
+};
+const setBusy = value => {
+  busy = value;
+  updateButtons();
+};
+const newIdempotencyKey = () => "oikos-repo-" + crypto.randomUUID();
+
+async function connect() {
+  if (busy || accessToken || pendingOAuth) return;
+  const popup = window.open("about:blank", "mcp12-owner-approval", "popup,width=560,height=760");
+  if (!popup) {
+    status("Popup blocked. Allow pop-ups for this OIKOS site, then reconnect.", "bad");
+    return;
+  }
+  setBusy(true);
+  status("Registering a short-lived OIKOS OAuth client with MCP-12…");
+  try {
+    const pkce = await createPkcePair();
+    const state = randomUrlSafe(32);
+    const client = await registerOikosClient();
+    pendingOAuth = {
+      popup,
+      clientId: client.client_id,
+      state,
+      verifier: pkce.verifier,
+      redirectUri: OIKOS_CALLBACK,
+    };
+    popup.location.replace(buildAuthorizationUrl({
+      clientId: client.client_id,
+      state,
+      challenge: pkce.challenge,
+    }).toString());
+    $("connection").textContent = "Waiting for owner approval in the MCP-12 window…";
+    status("MCP-12 owner approval opened. Review the requested GitHub permissions and approve only if expected.", "warn");
+  } catch (error) {
+    pendingOAuth = null;
+    try { popup.close(); } catch {}
+    $("connection").textContent = "Not connected.";
+    status(error.message, "bad");
+  } finally {
+    setBusy(false);
+  }
+}
+
+window.addEventListener("message", async event => {
+  const pending = pendingOAuth;
+  if (!pending || event.origin !== OIKOS_ORIGIN || event.source !== pending.popup) return;
+  if (event.data?.type !== "MCP12_OAUTH_CALLBACK") return;
+  if (!event.data.code || event.data.state !== pending.state) {
+    pendingOAuth = null;
+    status("OAuth callback state did not match. No token was accepted.", "bad");
+    $("connection").textContent = "Authentication rejected.";
+    updateButtons();
+    return;
+  }
+  setBusy(true);
+  status("Exchanging the authorisation code with PKCE…");
+  try {
+    const token = await exchangeCode({
+      code: event.data.code,
+      verifier: pending.verifier,
+      clientId: pending.clientId,
+      redirectUri: pending.redirectUri,
+    });
+    accessToken = token.access_token;
+    pendingOAuth = null;
+    const tools = await listTools(accessToken);
+    availableTools = new Set(tools.map(tool => tool.name));
+    const readReady = availableTools.has("github_repo_read");
+    const writeReady = availableTools.has("github_repo_update");
+    $("connection").textContent = writeReady
+      ? "Connected · owner-approved github:read + github:write · token held in page memory only."
+      : "Connected · owner-approved session. Repository update tool is not yet available from the runtime.";
+    status(
+      readReady && writeReady
+        ? "REAL · MCP-12 connected. Repository read and governed update tools are available."
+        : "PARTIAL · MCP-12 connected, but the governed repository update tool is not yet exposed. No PAT fallback is offered.",
+      readReady && writeReady ? "ok" : "warn"
+    );
+  } catch (error) {
+    accessToken = null;
+    pendingOAuth = null;
+    availableTools.clear();
+    $("connection").textContent = "Authentication failed.";
+    status(error.message, "bad");
+  } finally {
+    setBusy(false);
+  }
+});
+
+async function loadRepository() {
+  if (!accessToken || busy) return;
+  try {
+    setBusy(true);
+    const path = repoPath();
+    const [owner, repository] = path.split("/");
+    status("Reading repository metadata through the governed MCP-12 tool…");
+    const result = await callTool(accessToken, "github_repo_read", {
+      idempotency_key: newIdempotencyKey(),
+      owner,
+      repository,
+    });
+    const current = String(result.output.description || "");
+    loadedRepo = path;
+    loadedDescription = current;
+    $("fact-repo").textContent = result.output.full_name || path;
+    $("fact-current").textContent = current || "(empty)";
+    $("fact-permission").textContent = "Owner-approved github:read + github:write";
+    $("fact-result").textContent = "REAL · MCP receipt " + (result.meta?.receipt_id || result.receipt.receipt_id || "verified");
+    status("REAL · Live repository metadata read through MCP-12.", "ok");
+  } catch (error) {
+    loadedRepo = "";
+    loadedDescription = null;
+    $("fact-result").textContent = "READ FAILED";
+    status(error.message, "bad");
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function saveDescription() {
+  if (!accessToken || !loadedRepo || busy) return;
+  const description = $("description").value.trim();
+  if (!description || description.length > 350) {
+    status("Description must contain 1 to 350 characters.", "bad");
+    return;
+  }
+  if (description === loadedDescription) {
+    status("No change: proposed description matches the live value.", "warn");
+    return;
+  }
+  if (!confirm("Update the GitHub About description for " + loadedRepo + "?")) return;
+  const [owner, repository] = loadedRepo.split("/");
+  try {
+    setBusy(true);
+    status("Submitting the governed GitHub metadata update…");
+    const update = await callTool(accessToken, "github_repo_update", {
+      idempotency_key: newIdempotencyKey(),
+      owner,
+      repository,
+      description,
+    });
+    if (update.output.verified !== true || update.output.description !== description) {
+      throw new Error("Update receipt did not verify the requested description.");
+    }
+    status("Update receipt passed. Performing an independent fresh repository read…");
+    const readback = await callTool(accessToken, "github_repo_read", {
+      idempotency_key: newIdempotencyKey(),
+      owner,
+      repository,
+    });
+    const actual = String(readback.output.description || "");
+    $("fact-current").textContent = actual || "(empty)";
+    loadedDescription = actual;
+    if (actual === description) {
+      $("fact-result").textContent = "REAL · PATCH + independent GET verified";
+      status("REAL · GitHub returned the exact saved description on an independent fresh read.", "ok");
+    } else {
+      $("fact-result").textContent = "PARTIAL · readback mismatch";
+      status("PARTIAL · The write receipt completed, but the independent read did not match. Do not treat this as complete.", "warn");
+    }
+  } catch (error) {
+    $("fact-result").textContent = "UPDATE FAILED";
+    status(error.message, "bad");
+  } finally {
+    setBusy(false);
+  }
+}
+
+function disconnect() {
+  if (pendingOAuth?.popup && !pendingOAuth.popup.closed) pendingOAuth.popup.close();
+  pendingOAuth = null;
+  accessToken = null;
+  availableTools.clear();
+  loadedRepo = "";
+  loadedDescription = null;
+  $("fact-repo").textContent = "Not loaded";
+  $("fact-current").textContent = "Not loaded";
+  $("fact-permission").textContent = "Not checked";
+  $("fact-result").textContent = "Disconnected";
+  $("connection").textContent = "Not connected. Connect to MCP-12 to continue.";
+  status("Disconnected. The in-memory access token has been cleared.");
+  updateButtons();
+}
+
+$("connect").addEventListener("click", connect);
+$("disconnect").addEventListener("click", disconnect);
+$("load").addEventListener("click", loadRepository);
+$("save").addEventListener("click", saveDescription);
+$("description").addEventListener("input", () => {
+  $("count").textContent = $("description").value.length + " / 350 characters";
+});
+$("repo").addEventListener("input", () => {
+  loadedRepo = "";
+  loadedDescription = null;
+  $("fact-repo").textContent = "Not loaded";
+  $("fact-current").textContent = "Not loaded";
+  updateButtons();
+});
+$("count").textContent = $("description").value.length + " / 350 characters";
+updateButtons();
 </script></body></html>
